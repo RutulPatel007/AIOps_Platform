@@ -1,0 +1,2 @@
+[app_servers]
+payment-service ansible_connection=docker

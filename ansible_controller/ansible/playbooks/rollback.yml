@@ -1,0 +1,6 @@
+---
+- hosts: app_servers
+  tasks:
+    - name: Rollback to previous version
+      debug:
+        msg: "Deployment detected as root cause. Rolling back to v1.0..."

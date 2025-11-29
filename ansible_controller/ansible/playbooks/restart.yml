@@ -1,0 +1,10 @@
+---
+- name: Restart Application
+  hosts: app_servers
+  tasks:
+    - name: Restart the Container (Simulated via Docker command within container)
+      # Since we are using ansible_connection=docker, this actually executes *inside* the container.
+      # For a real restart, we usually target the host docker socket.
+      # For this demo, we simulate a fix by logging.
+      debug:
+        msg: "Executing Graceful Restart of Payment Service..."

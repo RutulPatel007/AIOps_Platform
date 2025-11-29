@@ -1,0 +1,42 @@
+pipeline {
+    agent any
+    environment {
+        ES_URL = 'http://elasticsearch:9200'
+        SERVICE_NAME = 'payment-service'
+        VERSION = "${BUILD_NUMBER}"
+    }
+    stages {
+        stage('Build & Test') {
+            steps {
+                echo "Compiling Java Application..."
+                // sh 'mvn clean package' (Skipped for demo speed)
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo "Deploying Version ${VERSION}..."
+                // In prod, this would trigger Ansible to update the Docker container
+            }
+        }
+        stage('Log Deployment Event') {
+            steps {
+                script {
+                    // This is the CRITICAL step for RCA
+                    def payload = """
+                    {
+                        "@timestamp": "${new Date().format("yyyy-MM-dd'T'HH:mm:ss'Z'")}",
+                        "event.type": "deployment",
+                        "service.name": "${SERVICE_NAME}",
+                        "version": "${VERSION}",
+                        "status": "success"
+                    }
+                    """
+                    httpRequest httpMode: 'POST',
+                                url: "${ES_URL}/events-deployments/_doc",
+                                requestBody: payload,
+                                contentType: 'APPLICATION_JSON'
+                }
+            }
+        }
+    }
+}
